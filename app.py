@@ -1,6 +1,6 @@
 import os
 from datetime import datetime
-from flask import Flask, request, jsonify
+from flask import Flask, request, jsonify, render_template_string
 
 app = Flask(__name__)
 
@@ -12,7 +12,62 @@ os.makedirs(LOG_FOLDER, exist_ok=True)
 
 @app.route("/")
 def home():
-    return "Ace Study Logger Running 🚀"
+    today = datetime.now().strftime("%Y-%m-%d")
+    filepath = os.path.join(LOG_FOLDER, f"{today}.txt")
+
+    logs = []
+    if os.path.exists(filepath):
+        with open(filepath, "r", encoding="utf-8") as f:
+            logs = [line.strip() for line in f if line.strip()]
+
+    return render_template_string(
+        """
+        <!doctype html>
+        <html lang="en">
+        <head>
+            <meta charset="utf-8">
+            <meta name="viewport" content="width=device-width, initial-scale=1">
+            <title>Ace Study Tracker</title>
+            <style>
+                body {
+                    font-family: Arial, sans-serif;
+                    max-width: 720px;
+                    margin: 40px auto;
+                    padding: 0 16px;
+                    line-height: 1.5;
+                }
+                h1 {
+                    margin-bottom: 8px;
+                }
+                ul {
+                    padding-left: 20px;
+                }
+                li {
+                    margin-bottom: 8px;
+                }
+                .empty {
+                    color: #666;
+                }
+            </style>
+        </head>
+        <body>
+            <h1>Today's Study Logs</h1>
+            <p>Date: {{ today }}</p>
+            {% if logs %}
+                <ul>
+                {% for log in logs %}
+                    <li>{{ log }}</li>
+                {% endfor %}
+                </ul>
+            {% else %}
+                <p class="empty">No study logs have been added yet today.</p>
+            {% endif %}
+        </body>
+        </html>
+        """,
+        today=today,
+        logs=logs,
+    )
 
 
 # Log Study
